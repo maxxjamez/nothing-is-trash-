@@ -3,8 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Nothing Is Trash">
+
   <title>Nothing Is Trash</title>
+
+  <meta
+    name="description"
+    content="Nothing Is Trash — music, video, artists and creative projects."
+  >
 
   <style>
     * {
@@ -17,34 +22,325 @@
       height: 100%;
       margin: 0;
       overflow: hidden;
-      background: #ffffff;
+      background: white;
+      color: black;
+      font-family: Arial, Helvetica, sans-serif;
     }
 
     body {
-      display: grid;
-      place-items: center;
-      min-height: 100vh;
-      min-height: 100dvh;
+      position: relative;
     }
+
+    /* HOME LINK */
+
+    .home-link {
+      position: fixed;
+      top: 25px;
+      left: 25px;
+      border: 0;
+      background: transparent;
+      color: black;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      cursor: pointer;
+      z-index: 1000;
+    }
+
+    /* MENU BUTTON */
+
+    .menu-button {
+      position: fixed;
+      top: 18px;
+      right: 20px;
+      width: 46px;
+      height: 46px;
+      border: 0;
+      background: transparent;
+      padding: 9px;
+      cursor: pointer;
+      z-index: 1001;
+    }
+
+    .menu-button span {
+      display: block;
+      height: 2px;
+      width: 100%;
+      background: black;
+      margin: 6px 0;
+    }
+
+    /* DROPDOWN */
+
+    .menu {
+      position: fixed;
+      top: 66px;
+      right: 20px;
+      width: 150px;
+      padding: 8px;
+      background: white;
+      border: 1px solid black;
+      display: none;
+      z-index: 1000;
+    }
+
+    .menu.open {
+      display: block;
+    }
+
+    .menu button {
+      display: block;
+      width: 100%;
+      padding: 11px 10px;
+      border: 0;
+      background: transparent;
+      color: black;
+      font-size: 15px;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .menu button:hover {
+      background: #f3f3f3;
+    }
+
+    /* PAGES */
+
+    .page {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 30px;
+      text-align: center;
+    }
+
+    .page.active {
+      display: flex;
+    }
+
+    /* HOME */
 
     .logo {
       display: block;
-      width: min(420px, 78vw, 72vh);
-      max-height: 82vh;
-      max-height: 82dvh;
+      width: min(390px, 75vw, 65vh);
+      max-height: 78vh;
       height: auto;
       object-fit: contain;
+    }
+
+    /* SECTION CONTENT */
+
+    .page-content {
+      max-width: 500px;
+    }
+
+    .page-content h1 {
+      margin: 0 0 20px;
+      font-size: 27px;
+      font-weight: 700;
+    }
+
+    .page-content p {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .page-content a {
+      color: black;
+    }
+
+    /* ARTISTS */
+
+    .artist {
+      margin-top: 10px;
+    }
+
+    .artist-name {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 700;
+    }
+
+    .artist-role {
+      margin-top: 6px;
+      font-size: 11px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
+
+    .artist-email {
+      display: inline-block;
+      margin-top: 15px;
+      font-size: 14px;
+      color: black;
+    }
+
+    @media (max-width: 600px) {
+      .logo {
+        width: min(340px, 80vw, 55vh);
+      }
+
+      .home-link {
+        left: 18px;
+      }
+
+      .menu-button {
+        right: 14px;
+      }
+
+      .menu {
+        right: 14px;
+      }
     }
   </style>
 </head>
 
 <body>
-  <main aria-label="Nothing Is Trash">
+
+  <!-- SMALL HOME LINK -->
+  <button class="home-link" onclick="showPage('home')">
+    NOTHING IS TRASH
+  </button>
+
+  <!-- MENU BUTTON -->
+  <button
+    class="menu-button"
+    id="menuButton"
+    aria-label="Open menu"
+    onclick="toggleMenu()"
+  >
+    <span></span>
+    <span></span>
+    <span></span>
+  </button>
+
+  <!-- MENU -->
+  <nav class="menu" id="menu">
+    <button onclick="showPage('videos')">Videos</button>
+    <button onclick="showPage('music')">Music</button>
+    <button onclick="showPage('artists')">Artists</button>
+    <button onclick="showPage('contact')">Contact</button>
+  </nav>
+
+  <!-- HOME -->
+  <section class="page active" id="home">
     <img
       class="logo"
       src="not-trash-logo.jpeg"
-      alt="Not Trash LLC smiling trash bag logo"
+      alt="Not Trash LLC"
     >
-  </main>
+  </section>
+
+  <!-- VIDEOS -->
+  <section class="page" id="videos">
+    <div class="page-content">
+      <h1>Videos</h1>
+      <p>Coming soon.</p>
+    </div>
+  </section>
+
+  <!-- MUSIC -->
+  <section class="page" id="music">
+    <div class="page-content">
+      <h1>Music</h1>
+      <p>Music released and supported by Nothing Is Trash.</p>
+    </div>
+  </section>
+
+  <!-- ARTISTS -->
+  <section class="page" id="artists">
+    <div class="page-content">
+
+      <h1>Artists</h1>
+
+      <div class="artist">
+        <h2 class="artist-name">MAXXJAMEZ</h2>
+
+        <div class="artist-role">
+          Artist associated with Nothing Is Trash
+        </div>
+
+        <a
+          class="artist-email"
+          href="mailto:nottrashllc@gmail.com"
+        >
+          nottrashllc@gmail.com
+        </a>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section class="page" id="contact">
+    <div class="page-content">
+      <h1>Contact</h1>
+
+      <p>
+        Nothing Is Trash<br><br>
+
+        <a href="mailto:nottrashllc@gmail.com">
+          nottrashllc@gmail.com
+        </a>
+      </p>
+    </div>
+  </section>
+
+  <script>
+    const menu = document.getElementById("menu");
+    const menuButton = document.getElementById("menuButton");
+
+    function toggleMenu() {
+      menu.classList.toggle("open");
+    }
+
+    function showPage(pageId) {
+      document.querySelectorAll(".page").forEach(page => {
+        page.classList.remove("active");
+      });
+
+      const selectedPage = document.getElementById(pageId);
+
+      if (selectedPage) {
+        selectedPage.classList.add("active");
+      }
+
+      menu.classList.remove("open");
+
+      if (pageId === "home") {
+        history.replaceState(null, "", window.location.pathname);
+      } else {
+        history.replaceState(null, "", "#" + pageId);
+      }
+    }
+
+    document.addEventListener("click", function(event) {
+      if (
+        !menu.contains(event.target) &&
+        !menuButton.contains(event.target)
+      ) {
+        menu.classList.remove("open");
+      }
+    });
+
+    /* Allows direct links such as
+       nothingistrash.com/#artists
+    */
+
+    window.addEventListener("load", function() {
+      const pageFromURL = window.location.hash.replace("#", "");
+
+      if (
+        pageFromURL &&
+        document.getElementById(pageFromURL)
+      ) {
+        showPage(pageFromURL);
+      }
+    });
+  </script>
+
 </body>
 </html>
