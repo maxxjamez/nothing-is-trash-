@@ -359,15 +359,17 @@
     #ekm-page .ekm-tracks button[aria-current] span:first-child {color:var(--hot)}
     #ekm-page .ekm-tracks button:focus-visible {outline-offset:-3px}
 
-    /* The native Spotify player stays in the footer. Its controls travel with the listener. */
-    #ekm-player {padding-bottom:calc(var(--dock) + var(--safe) + 15px)}
+    /* Retro transport stays in normal footer flow; native playback is available on demand. */
+    #ekm-player {padding:12px 0 calc(var(--safe) + 24px)}
+    #ekm-native:not(.revealed) {position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%)}
+    #ekm-native.revealed {margin-top:12px}
     #ekm-native,#ekm-dock {width:min(580px,calc(100% - 24px)); margin:0 auto}
     #ekm-spotify {min-height:80px}
     #ekm-spotify iframe {display:block; width:100%; height:80px; border:0; border-radius:12px}
     .ekm-stream {font-size:12px; line-height:1.4; color:var(--low); padding:4px}
     .ekm-stream a {font-size:13px; color:var(--ink)}
     #ekm-dock {
-      position:fixed; z-index:5; bottom:calc(10px + var(--safe)); left:50%; transform:translateX(-50%);
+      position:relative;
       border:1px solid #555550; border-radius:12px; background:#222220;
       box-shadow:0 6px 28px #0009,0 0 0 1px #000,inset 0 1px #ffffff12;
     }
@@ -427,7 +429,7 @@
       #ekm-page .ekm-expand {width:32px; height:32px; font-size:21px}
     }
     @media(max-width:540px) {
-      #ekm-dock {width:calc(100% - 16px); bottom:calc(6px + var(--safe))}
+      #ekm-dock {width:calc(100% - 16px)}
       .ekm-machine {gap:6px; padding:6px}
       #ekm-page #ekm-now {padding:5px 8px}
       .ekm-keys {gap:2px}
@@ -606,13 +608,6 @@
     </div>
 
     <aside id="ekm-player" aria-label="EKM music player">
-      <div id="ekm-native">
-        <div id="ekm-spotify"></div>
-        <div class="ekm-stream">
-          <span id="ekm-message" role="status">Spotify playback may be limited to previews.</span>
-          <a id="ekm-track-link" target="_blank" rel="noopener noreferrer">Open Spotify</a>
-        </div>
-      </div>
       <div id="ekm-dock">
         <div id="ekm-queue" aria-label="Choose a track" role="region" hidden>
           <div class="ekm-queue-head">
@@ -643,6 +638,13 @@
               <svg viewBox="0 0 24 24"><path d="M2 5h3v2H2zm6 0h14v2H8zM2 11h3v2H2zm6 0h14v2H8zM2 17h3v2H2zm6 0h14v2H8z"/></svg>
             </button>
           </div>
+        </div>
+      </div>
+      <div id="ekm-native">
+        <div id="ekm-spotify"></div>
+        <div class="ekm-stream">
+          <span id="ekm-message" role="status">Spotify playback may be limited to previews.</span>
+          <a id="ekm-track-link" target="_blank" rel="noopener noreferrer">Open Spotify</a>
         </div>
       </div>
     </aside>
@@ -957,12 +959,29 @@
     const playButton=ekm('#ekm-play');
     const previewNote='Spotify playback may be limited to previews.';
     let spotifyAPI=null, controller=null, sdkFailed=false, sdkTimer, playTimer;
-    let position=0, playing=false, requested=false, needsNative=false;
+    let position=Math.floor(Math.random()*tracks.length), playing=false, requested=false, needsNative=false;
+    let unheard=new Set(tracks.map((_,i)=>i));
+    unheard.delete(position);
+    const history=[position];
+    let historyIndex=0;
+    function nextShuffled(){
+      if(historyIndex<history.length-1){selectSong(history[++historyIndex],true);return;}
+      const other=i=>tracks[i].album!==song().album;
+      let choices=[...unheard].filter(other);
+      if(!choices.length){
+        if(!unheard.size)unheard=new Set(tracks.map((_,i)=>i).filter(i=>i!==position));
+        choices=[...unheard].filter(other);
+        if(!choices.length)choices=tracks.map((_,i)=>i).filter(other);
+      }
+      if(choices.length)selectSong(choices[Math.floor(Math.random()*choices.length)]);
+    }
+    function previousShuffled(){if(historyIndex>0)selectSong(history[--historyIndex],true);}
     const song=()=>tracks[position];
     const trackURL=()=> 'https://open.spotify.com/track/'+song().uri.split(':')[2];
     const showNative=()=>{
       showQueue(false);
       if(ekmDialog.open)return;
+      ekm('#ekm-native').classList.add('revealed');
       ekm('#ekm-native').scrollIntoView({block:'end'});
       const target=nativePlayer.querySelector('iframe')||ekm('#ekm-track-link');
       target.focus({preventScroll:true});
@@ -1049,7 +1068,7 @@
         catch {useNative();showNative();}
       }
     }
-    function selectSong(index) {
+    function selectSong(index,fromHistory=false) {
       index=(index+tracks.length)%tracks.length;
       const changed=index!==position;
       showQueue(false);
@@ -1058,6 +1077,8 @@
         clearTimeout(playTimer);
         playing=requested=needsNative=false;
         position=index;
+        unheard.delete(index);
+        if(!fromHistory){history.splice(historyIndex+1);history.push(index);historyIndex=history.length-1;}
         markSong();
         ekm('.ekm-meter i').style.width='0%';
         if(controller) {
@@ -1120,6 +1141,7 @@
       if(controller)controller.destroy();
       controller=null;
       nativePlayer.replaceChildren();
+      ekm('#ekm-native').classList.remove('revealed');
       showQueue(false);
       setPlayback(false);
       ekm('.ekm-meter i').style.width='0%';
@@ -1148,8 +1170,8 @@
       updateShopStatus(ekm('#ekm-hoodies'));
       updateShopStatus(ekm('#ekm-cds'));
       markSong();drawTransport();
-      ekm('#ekm-prev').onclick=()=>selectSong(position-1);
-      ekm('#ekm-next').onclick=()=>selectSong(position+1);
+      ekm('#ekm-prev').onclick=previousShuffled;
+      ekm('#ekm-next').onclick=nextShuffled;
       playButton.onclick=()=>playing||requested?pauseMusic():requestSong();
       ekm('#ekm-list').onclick=ekm('#ekm-now').onclick=()=>showQueue(queue.hidden);
       ekm('#ekm-native-link').onclick=showNative;
