@@ -584,7 +584,7 @@
         </div>
 
         <div class="ekm-heading" id="ekm-shop">
-          <h2>Hoodies</h2><span class="ekm-soon">Preorders coming soon</span>
+          <h2>Hoodies</h2><span class="ekm-soon">Coming soon</span>
         </div>
         <div class="ekm-pair" id="ekm-hoodies">
           <div class="ekm-goods" data-product="face">
@@ -617,7 +617,7 @@
         </div>
 
         <div class="ekm-heading" id="ekm-listen">
-          <h2>Jewel case CDs</h2><span class="ekm-soon">Preorders coming soon</span>
+          <h2>Jewel case CDs</h2><span class="ekm-soon">Coming soon</span>
         </div>
         <div id="ekm-cds"></div>
 
@@ -687,18 +687,16 @@
     const ekmExtras = { enabled: false, channel: "https://www.youtube.com/@ekmdoesstuff" };
 
     /* EKM / shop setup
-       Each listing stays in preview until all three fields are filled in.
-       Use the individual HTTPS product link from your hosted store.
-       Enter a formatted price such as "$00" and a confirmed ship-by date.
-       The store handles payment, addresses, sizes, taxes and shipping.
-       Keep the date and price consistent on both pages. No API keys here.
+       Each listing stays in preview until a price and live HTTPS product link are filled in.
+       The hosted Square store handles size selection, payment and fulfillment.
+       Keep prices consistent on both pages. No API keys here.
     */
     const ekmShop = {
       scum:     { price: "", shipBy: "", url: "" },
       midwest:  { price: "", shipBy: "", url: "" },
       sessions: { price: "", shipBy: "", url: "" },
-      face:     { price: "", shipBy: "", url: "" },
-      initials: { price: "", shipBy: "", url: "" }
+      face:     { price: "$30", url: "https://nottrash-llc.square.site/product/ekm-face-hoodie/24AGTSE2E4LQIMVWEHAYNPY5?cs=true&cst=custom" },
+      initials: { price: "$30", url: "https://nottrash-llc.square.site/product/ekm-initials-hoodie/KQV4BABEYAV2GMDTPLEIRTWX?cs=true&cst=custom" }
     };
     const ekmAlbums = [
       {key:"scum", name:"SCUM", spotify:"https://open.spotify.com/album/3WhhOXpOeaPfSpJU3oHAA7", tracks:[
@@ -774,12 +772,12 @@
     function shopReady(key){
       const record=ekmShop[key];
       return location.protocol === 'https:' && hotLink(record.url) &&
-        record.shipBy.trim() && record.price.trim();
+        record.price.trim();
     }
     function availability(key,full=false) {
       const entry=ekmShop[key];
-      if(!shopReady(key)) return full ? 'Preorders coming soon.' : 'Coming soon';
-      return 'Preorder · '+entry.price+' · Ships by '+entry.shipBy;
+      if(!shopReady(key)) return full ? 'Coming soon.' : 'Coming soon';
+      return goods[key] ? entry.price+' · Made to order · S, M, L, XL, 2XL' : entry.price;
     }
     function current(query,condition){
       ekmPage.querySelectorAll(query).forEach(el=>el.setAttribute('aria-pressed',String(condition(el))));
@@ -827,7 +825,17 @@
       const cards=[...group.querySelectorAll('[data-product]')];
       if(!cards.some(card=>shopReady(card.dataset.product)))return;
       group.previousElementSibling.querySelector('.ekm-soon').hidden=true;
-      cards.forEach(card=>card.append(item('div','ekm-availability',availability(card.dataset.product))));
+      cards.forEach(card=>{
+        const key=card.dataset.product;
+        card.append(item('div','ekm-availability',availability(key)));
+        if(shopReady(key)) {
+          const action=outbound('Buy now · '+ekmShop[key].price,ekmShop[key].url,'ekm-shop-link');
+          action.style.marginTop='10px';
+          action.setAttribute('aria-label','Buy '+(goods[key]?.name || key)+' — '+ekmShop[key].price);
+          card.append(action);
+          if(goods[key])card.append(item('div','ekm-availability','Choose size on Square · US shipping $8 · Free Wichita delivery'));
+        }
+      });
     }
     // Render the supplied transparent art separately from the garment photography.
     function printView(key,view){
@@ -889,7 +897,7 @@
       }
       const words=album?'Jewel case CD · '+album.tracks.length+' tracks.':goods[key].description;
       content.append(item('div','ekm-status',words+' '+availability(key,true)));
-      if(shopReady(key))content.append(outbound('Preorder '+(album?'CD':'hoodie')+'',ekmShop[key].url,'ekm-shop-link'));
+      if(shopReady(key))content.append(outbound('Buy '+(album?'CD':'hoodie')+' · '+ekmShop[key].price,ekmShop[key].url,'ekm-shop-link'));
       if(album){
         content.append(outbound('Listen on Spotify',album.spotify,'ekm-listen-link'),listSongs(album));
         markSong();
