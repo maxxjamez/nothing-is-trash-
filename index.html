@@ -249,7 +249,7 @@
     #ekm-page .ekm-physical,#ekm-page .ekm-photo {
       display:grid; width:100%; position:relative; isolation:isolate; overflow:hidden; place-items:center;
     }
-    #ekm-page .ekm-physical {aspect-ratio:1.36; background:radial-gradient(ellipse at 60% 40%,#faf9f4,#e0ded8)}
+    #ekm-page .ekm-physical {aspect-ratio:1.36; background:transparent}
     .ekm-disc {
       position:absolute; width:50%; aspect-ratio:1; right:7.3%; border-radius:50%;
       background:radial-gradient(circle,#d6d4ce 0 7%,#e8e8e8 7.6% 9%,#898987 9.4% 9.8%,#ddd9 10% 18%,#888a 18.3% 18.8%,transparent 19% 66%,#cfcfcb 66.3% 69%,#949493 70%),
@@ -311,7 +311,7 @@
     .ekm-soon::before {content:""; width:7px; height:7px; margin-right:8px; display:inline-block; border-radius:50%; background:var(--hot); vertical-align:1px}
     .ekm-availability {padding-top:10px}
     .ekm-pair,#ekm-cds {display:grid; gap:var(--gutter); grid-template-columns:repeat(2,minmax(0,1fr))}
-    #ekm-page .ekm-photo {aspect-ratio:1.2; background:#e6e2df}
+    #ekm-page .ekm-photo {aspect-ratio:1.2; background:transparent}
     .ekm-fabric {transform-origin:53% 45%}
     #ekm-page .ekm-expand {width:36px; height:36px; font:25px/1 Arial,sans-serif; background:#fcfbf7; transition:background .16s}
     #ekm-page button:hover .ekm-expand {background:var(--hot); border-color:var(--hot)}
@@ -958,7 +958,7 @@
     const queue=ekm('#ekm-queue');
     const playButton=ekm('#ekm-play');
     const previewNote='Spotify playback may be limited to previews.';
-    let spotifyAPI=null, controller=null, sdkFailed=false, sdkTimer, playTimer;
+    let spotifyAPI=null, controller=null, sdkFailed=false, sdkTimer, playTimer, retryTimer;
     let position=Math.floor(Math.random()*tracks.length), playing=false, requested=false, needsNative=false;
     let unheard=new Set(tracks.map((_,i)=>i));
     unheard.delete(position);
@@ -1017,6 +1017,7 @@
     }
     function setPlayback(active){
       clearTimeout(playTimer);
+      clearTimeout(retryTimer);
       requested=false;
       playing=active;
       needsNative=false;
@@ -1024,6 +1025,7 @@
     }
     function useNative() {
       clearTimeout(playTimer);
+      clearTimeout(retryTimer);
       playing=requested=false;
       needsNative=true;
       drawTransport();
@@ -1058,13 +1060,20 @@
       playing=false;
       drawTransport();
       clearTimeout(playTimer);
+      clearTimeout(retryTimer);
       playTimer=setTimeout(()=>{
         if(!requested)return;
         useNative();
         showNative();
       },6000);
       if(controller){
-        try {if(fromStart)controller.play();else controller.resume();}
+        try {
+          if(fromStart){
+            controller.play();
+            const selected=position;
+            retryTimer=setTimeout(()=>{if(requested && position===selected && controller){try{controller.play();}catch{}}},900);
+          }else controller.resume();
+        }
         catch {useNative();showNative();}
       }
     }
@@ -1082,7 +1091,7 @@
         markSong();
         ekm('.ekm-meter i').style.width='0%';
         if(controller) {
-          const load=controller.loadEntity||controller.loadUri;
+          const load=controller.loadUri||controller.loadEntity;
           load.call(controller,song().uri);
         }else if(sdkFailed)plainEmbed();
         drawTransport();
@@ -1138,6 +1147,7 @@
     function clearMusic(){
       clearTimeout(sdkTimer);
       clearTimeout(playTimer);
+      clearTimeout(retryTimer);
       if(controller)controller.destroy();
       controller=null;
       nativePlayer.replaceChildren();
@@ -1255,6 +1265,32 @@
 };
     setupEKM();
     showPage();
+    // Remove only pale background connected to the edges of the garment sheets.
+    for(const [key,property] of [['faces','--ekm-faces'],['initials','--ekm-initials']]){
+      const img=new Image();
+      img.onload=()=>{
+        const canvas=document.createElement('canvas');
+        canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;
+        const ctx=canvas.getContext('2d',{willReadFrequently:true});
+        ctx.drawImage(img,0,0);
+        const w=canvas.width,h=canvas.height,p=ctx.getImageData(0,0,w,h),d=p.data;
+        const seen=new Uint8Array(w*h),q=new Int32Array(w*h);let head=0,tail=0;
+        function add(i){
+          if(seen[i])return;seen[i]=1;
+          const j=i*4,r=d[j],g=d[j+1],b=d[j+2];
+          if(Math.min(r,g,b)<165||Math.max(r,g,b)-Math.min(r,g,b)>35)return;
+          q[tail++]=i;
+        }
+        for(let x=0;x<w;x++){add(x);add((h-1)*w+x);}
+        for(let y=0;y<h;y++){add(y*w);add(y*w+w-1);}
+        while(head<tail){const i=q[head++],x=i%w;d[i*4+3]=0;
+          if(x>0)add(i-1);if(x<w-1)add(i+1);if(i>=w)add(i-w);if(i<w*(h-1))add(i+w);
+        }
+        ctx.putImageData(p,0,0);
+        ekmPage.style.setProperty(property,'url("'+canvas.toDataURL('image/png')+'")');
+      };
+      img.src=art[key];
+    }
   </script>
 </body>
 </html>
