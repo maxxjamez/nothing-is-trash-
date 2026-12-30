@@ -3,11 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+
   <title>Nothing Is Trash</title>
+
   <meta name="description" content="Nothing Is Trash — MAXXJAMEZ, EKM, reallyfilthybeats, ggsevv, Blaconator and FAME.">
 
   <style>
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+    }
 
     body {
       margin: 0;
@@ -16,7 +20,9 @@
       font-family: Arial, Helvetica, sans-serif;
     }
 
-    a { color: inherit; }
+    a {
+      color: inherit;
+    }
 
     /* HOME LINK */
 
@@ -140,6 +146,69 @@
 
       .logo {
         width: min(340px, 80vw, 55vh);
+      }
+    }
+
+    /* PREVENT MENU AND LOGO OVERLAP */
+
+    @media (max-width: 840px) {
+      details[open] ~ main {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding-right: 224px;
+      }
+
+      details[open] ~ main .logo {
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+      }
+    }
+
+    /* MOBILE DROPDOWN LAYOUT */
+
+    @media (max-width: 840px) and (orientation: portrait),
+           (max-width: 500px) {
+
+      body {
+        display: flex;
+        flex-direction: column;
+        height: 100vh;
+        height: 100dvh;
+      }
+
+      .home {
+        z-index: 2;
+      }
+
+      details[open] {
+        position: relative;
+        top: auto;
+        flex: none;
+        margin: 18px 0 0 auto;
+      }
+
+      details[open] summary {
+        margin-left: auto;
+      }
+
+      details[open] nav {
+        position: static;
+        margin-top: 2px;
+        max-height: 54vh;
+        max-height: 54dvh;
+      }
+
+      details[open] ~ main {
+        flex: 1;
+        min-height: 0;
+        padding: 12px;
+        overflow: auto;
+      }
+
+      details[open] ~ main section {
+        padding: 0;
       }
     }
   </style>
