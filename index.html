@@ -846,7 +846,7 @@
         const word=item('span','ekm-wordmark');
         word.append(imageFor('letters','EKM'));
         board.append(word);
-      }else board.append(imageFor(front?'letters':'mark',front?'EKM (it’s his initials)':'EKM face'));
+      }else if(front){board.append(imageFor('letters','EKM (it’s his initials)'));}else{const img=item('img');img.src='/03-back-head-B.png';img.alt='Initials hoodie back print';board.append(img);}
       return board;
     }
     function setView(key,view) {
