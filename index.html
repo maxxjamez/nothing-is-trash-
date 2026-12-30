@@ -3,196 +3,143 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-
   <title>Nothing Is Trash</title>
-
-  <meta
-    name="description"
-    content="Nothing Is Trash — music, video, artists and creative projects."
-  >
+  <meta name="description" content="Nothing Is Trash — MAXXJAMEZ, EKM, reallyfilthybeats, ggsevv, Blaconator and FAME.">
 
   <style>
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
-    html,
     body {
-      width: 100%;
-      height: 100%;
       margin: 0;
-      overflow: hidden;
       background: white;
       color: black;
       font-family: Arial, Helvetica, sans-serif;
     }
 
-    body {
-      position: relative;
-    }
+    a { color: inherit; }
 
     /* HOME LINK */
 
-    .home-link {
+    .home {
       position: fixed;
       top: 25px;
       left: 25px;
-      border: 0;
-      background: transparent;
-      color: black;
+      padding: 1px 6px;
       font-size: 11px;
       font-weight: 700;
       letter-spacing: 1px;
-      cursor: pointer;
-      z-index: 1000;
+      text-decoration: none;
     }
 
     /* MENU BUTTON */
 
-    .menu-button {
+    details {
       position: fixed;
       top: 18px;
       right: 20px;
+      z-index: 1;
+    }
+
+    summary {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 6px;
       width: 46px;
       height: 46px;
-      border: 0;
-      background: transparent;
       padding: 9px;
       cursor: pointer;
-      z-index: 1001;
+      list-style: none;
     }
 
-    .menu-button span {
-      display: block;
+    summary::-webkit-details-marker {
+      display: none;
+    }
+
+    summary span {
       height: 2px;
-      width: 100%;
       background: black;
-      margin: 6px 0;
     }
 
-    /* DROPDOWN */
+    /* ARTIST DROPDOWN */
 
-    .menu {
-      position: fixed;
-      top: 66px;
-      right: 20px;
-      width: 150px;
+    nav {
+      position: absolute;
+      top: 48px;
+      right: 0;
+      width: min(190px, 90vw);
+      max-height: calc(100vh - 80px);
+      max-height: calc(100dvh - 80px);
+      overflow: auto;
       padding: 8px;
       background: white;
       border: 1px solid black;
-      display: none;
-      z-index: 1000;
     }
 
-    .menu.open {
+    nav a {
       display: block;
-    }
-
-    .menu button {
-      display: block;
-      width: 100%;
-      padding: 11px 10px;
-      border: 0;
-      background: transparent;
-      color: black;
+      padding: 13px 10px;
       font-size: 15px;
-      text-align: left;
-      cursor: pointer;
+      line-height: 18px;
+      text-decoration: none;
     }
 
-    .menu button:hover {
+    nav a:hover,
+    nav a:focus-visible {
       background: #f3f3f3;
     }
 
-    /* PAGES */
+    nav a[aria-current] {
+      font-weight: bold;
+    }
 
-    .page {
-      position: absolute;
-      inset: 0;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 30px;
+    /* HOMEPAGE */
+
+    main {
+      display: grid;
+      place-items: center;
+      min-height: 100vh;
+      min-height: 100dvh;
       text-align: center;
     }
 
-    .page.active {
-      display: flex;
-    }
-
-    /* HOME */
-
     .logo {
-      display: block;
       width: min(390px, 75vw, 65vh);
-      max-height: 78vh;
       height: auto;
-      object-fit: contain;
     }
 
-    /* SECTION CONTENT */
+    /* ARTIST PAGES */
 
-    .page-content {
-      max-width: 500px;
-    }
-
-    .page-content h1 {
-      margin: 0 0 20px;
-      font-size: 27px;
-      font-weight: 700;
-    }
-
-    .page-content p {
-      margin: 0;
+    section {
+      padding: 70px 16px;
       font-size: 14px;
-      line-height: 1.6;
     }
 
-    .page-content a {
-      color: black;
-    }
-
-    /* ARTISTS */
-
-    .artist {
-      margin-top: 10px;
-    }
-
-    .artist-name {
+    h1 {
       margin: 0;
-      font-size: 24px;
-      font-weight: 700;
+      font-size: clamp(23px, 7vw, 27px);
     }
 
-    .artist-role {
-      margin-top: 6px;
+    p {
+      margin: 8px 0 15px;
       font-size: 11px;
       letter-spacing: 1.5px;
       text-transform: uppercase;
     }
 
-    .artist-email {
-      display: inline-block;
-      margin-top: 15px;
-      font-size: 14px;
-      color: black;
-    }
+    /* MOBILE */
 
     @media (max-width: 600px) {
-      .logo {
-        width: min(340px, 80vw, 55vh);
-      }
-
-      .home-link {
+      .home {
         left: 18px;
       }
 
-      .menu-button {
+      details {
         right: 14px;
       }
 
-      .menu {
-        right: 14px;
+      .logo {
+        width: min(340px, 80vw, 55vh);
       }
     }
   </style>
@@ -200,146 +147,119 @@
 
 <body>
 
-  <!-- SMALL HOME LINK -->
-  <button class="home-link" onclick="showPage('home')">
+  <!-- HOME LINK -->
+
+  <a class="home" href="#">
     NOTHING IS TRASH
-  </button>
+  </a>
 
-  <!-- MENU BUTTON -->
-  <button
-    class="menu-button"
-    id="menuButton"
-    aria-label="Open menu"
-    onclick="toggleMenu()"
-  >
-    <span></span>
-    <span></span>
-    <span></span>
-  </button>
+  <!-- MENU BUTTON AND DROPDOWN -->
 
-  <!-- MENU -->
-  <nav class="menu" id="menu">
-    <button onclick="showPage('videos')">Videos</button>
-    <button onclick="showPage('music')">Music</button>
-    <button onclick="showPage('artists')">Artists</button>
-    <button onclick="showPage('contact')">Contact</button>
-  </nav>
+  <details>
+    <summary aria-label="Artist menu">
+      <span></span>
+      <span></span>
+      <span></span>
+    </summary>
 
-  <!-- HOME -->
-  <section class="page active" id="home">
+    <nav aria-label="Artists">
+      <a href="#maxxjamez">MAXXJAMEZ</a>
+      <a href="#ekm">EKM</a>
+      <a href="#reallyfilthybeats">reallyfilthybeats</a>
+      <a href="#ggsevv">ggsevv</a>
+      <a href="#blaconator">Blaconator</a>
+      <a href="#fame">FAME</a>
+    </nav>
+  </details>
+
+  <!-- HOME AND ARTIST CONTENT -->
+
+  <main aria-live="polite">
+
     <img
       class="logo"
       src="not-trash-logo.jpeg"
       alt="Not Trash LLC"
     >
-  </section>
 
-  <!-- VIDEOS -->
-  <section class="page" id="videos">
-    <div class="page-content">
-      <h1>Videos</h1>
-      <p>Coming soon.</p>
-    </div>
-  </section>
+    <section hidden>
+      <h1></h1>
 
-  <!-- MUSIC -->
-  <section class="page" id="music">
-    <div class="page-content">
-      <h1>Music</h1>
-      <p>Music released and supported by Nothing Is Trash.</p>
-    </div>
-  </section>
+      <p>Artist associated with Nothing Is Trash</p>
 
-  <!-- ARTISTS -->
-  <section class="page" id="artists">
-    <div class="page-content">
+      <a href="mailto:nottrashllc@gmail.com">nottrashllc@gmail.com</a>
+    </section>
 
-      <h1>Artists</h1>
-
-      <div class="artist">
-        <h2 class="artist-name">MAXXJAMEZ</h2>
-
-        <div class="artist-role">
-          Artist associated with Nothing Is Trash
-        </div>
-
-        <a
-          class="artist-email"
-          href="mailto:nottrashllc@gmail.com"
-        >
-          nottrashllc@gmail.com
-        </a>
-      </div>
-
-    </div>
-  </section>
-
-  <!-- CONTACT -->
-  <section class="page" id="contact">
-    <div class="page-content">
-      <h1>Contact</h1>
-
-      <p>
-        Nothing Is Trash<br><br>
-
-        <a href="mailto:nottrashllc@gmail.com">
-          nottrashllc@gmail.com
-        </a>
-      </p>
-    </div>
-  </section>
+  </main>
 
   <script>
-    const menu = document.getElementById("menu");
-    const menuButton = document.getElementById("menuButton");
+    const menu = document.querySelector("details");
+    const artists = [...document.querySelectorAll("nav a")];
+    const logo = document.querySelector(".logo");
+    const profile = document.querySelector("section");
+    const email = profile.querySelector("a");
+    const siteName = document.title;
 
-    function toggleMenu() {
-      menu.classList.toggle("open");
-    }
+    function showPage() {
+      const artist = artists.find(
+        link => link.hash === location.hash.toLowerCase()
+      );
 
-    function showPage(pageId) {
-      document.querySelectorAll(".page").forEach(page => {
-        page.classList.remove("active");
-      });
+      menu.open = false;
 
-      const selectedPage = document.getElementById(pageId);
+      logo.hidden = Boolean(artist);
+      profile.hidden = !artist;
 
-      if (selectedPage) {
-        selectedPage.classList.add("active");
+      document.title = artist
+        ? artist.textContent + " | " + siteName
+        : siteName;
+
+      for (const link of artists) {
+        if (link === artist) {
+          link.setAttribute("aria-current", "page");
+        } else {
+          link.removeAttribute("aria-current");
+        }
       }
 
-      menu.classList.remove("open");
+      if (artist) {
+        profile.querySelector("h1").textContent =
+          artist.textContent;
 
-      if (pageId === "home") {
-        history.replaceState(null, "", window.location.pathname);
-      } else {
-        history.replaceState(null, "", "#" + pageId);
+        const subject = encodeURIComponent(
+          artist.textContent + " inquiry"
+        );
+
+        email.href =
+          "mailto:" + email.textContent + "?subject=" + subject;
       }
     }
 
-    document.addEventListener("click", function(event) {
+    /* CLOSE MENU WHEN CLICKING OUTSIDE */
+
+    document.addEventListener("click", event => {
       if (
-        !menu.contains(event.target) &&
-        !menuButton.contains(event.target)
+        !menu.contains(event.target) ||
+        event.target.closest("a")
       ) {
-        menu.classList.remove("open");
+        menu.open = false;
       }
     });
 
-    /* Allows direct links such as
-       nothingistrash.com/#artists
-    */
+    /* CLOSE MENU WITH ESCAPE */
 
-    window.addEventListener("load", function() {
-      const pageFromURL = window.location.hash.replace("#", "");
-
-      if (
-        pageFromURL &&
-        document.getElementById(pageFromURL)
-      ) {
-        showPage(pageFromURL);
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && menu.open) {
+        menu.open = false;
+        menu.querySelector("summary").focus();
       }
     });
+
+    /* DIRECT ARTIST LINKS */
+
+    window.addEventListener("hashchange", showPage);
+
+    showPage();
   </script>
 
 </body>
