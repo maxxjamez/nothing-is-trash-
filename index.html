@@ -489,6 +489,29 @@
       .on-ekm .home {left:10px}
       .ekm-brand {padding-top:65px}
     }
+    /* MAXXJAMEZ artist page */
+    #maxx-page[hidden] { display: none !important; }
+    #maxx-page {
+      text-align: center;
+      max-width: 100%;
+      padding: 24px 16px;
+    }
+    #maxx-page img {
+      display: block;
+      width: min(280px, 70vw);
+      max-width: 100%;
+      max-height: 52vh;
+      object-fit: contain;
+      height: auto;
+      margin: 0 auto;
+    }
+    #maxx-page p {
+      margin: 16px 0 0;
+      font-size: 14px;
+      font-weight: 400;
+      letter-spacing: 0;
+      text-transform: none;
+    }
   </style>
 </head>
 
@@ -535,6 +558,11 @@
       <p>Artist associated with Nothing Is Trash</p>
 
       <a href="mailto:nottrashllc@gmail.com">nottrashllc@gmail.com</a>
+    </section>
+
+    <section id="maxx-page" hidden aria-label="MAXXJAMEZ">
+      <img src="./maxx-pack.jpeg.%20.png" alt="MAXXJAMEZ">
+      <p>movies and music are on the way</p>
     </section>
 
   </main>
@@ -1215,6 +1243,7 @@
       const hash=location.hash.toLowerCase();
       const isB=ekmExtras.enabled && hash==='#ekmdoesstuff';
       const isEKM=hash==='#ekm'||hash==='#ekmdoesstuff';
+      const isMaxx=hash==='#maxxjamez';
       const artist=artists.find(link=>link.hash===(isEKM?'#ekm':hash));
       menu.open=false;
       if(ekmDialog.open)ekmDialog.close();
@@ -1224,7 +1253,8 @@
       document.body.classList.remove('side-b');
       ekmPage.hidden=!isEKM;
       logo.hidden=Boolean(artist);
-      profile.hidden=!artist||isEKM;
+      profile.hidden=!artist||isEKM||isMaxx;
+      document.getElementById('maxx-page').hidden=!isMaxx;
       document.title=artist?artist.textContent+' | '+siteName:siteName;
       for (const link of artists) {
         if(link===artist)link.setAttribute('aria-current','page');
@@ -1236,7 +1266,7 @@
         setupFilms(isB);
         if(!isB)setupSpotify();
       }
-      else if(artist){
+      else if(artist&&!isMaxx){
         profile.querySelector('h1').textContent=artist.textContent;
         email.href='mailto:'+email.textContent+'?subject='+encodeURIComponent(artist.textContent+' inquiry');
       }
